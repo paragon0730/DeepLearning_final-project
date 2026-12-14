@@ -1,8 +1,11 @@
 """NumPy MLP 실험. 예측은 runs/<이름>_{val,test}.csv 로 저장한다.
 
-    python run.py --name mlp_all --use char word dense
-    python run.py --name mlp_nodense --use char word
-    python run.py --name mlp_single --use char word dense --single
+    python run.py --name mlp_all --seeds 0 1                  # 두 특성을 한 모델로
+    python run.py --name final --single --seeds 0 1 2         # 특성마다 따로 (최종 모델)
+    python run.py --name mlp_dense --use dense --hidden 64 32 # 밀집 특징만
+
+--use 로 쓸 특징(span, word, char, dense)을 고른다. 기본값은 span word dense.
+같은 이름으로 _cut_{val,test}.csv 도 저장한다 (val에서 맞춘 구간 경계로 정수화한 예측).
 """
 import argparse
 import pickle
@@ -78,7 +81,7 @@ def main():
     args = ap.parse_args()
     OUT.mkdir(exist_ok=True)
 
-    parts = pickle.load(open("cache/feats2.pkl", "rb"))
+    parts = pickle.load(open("cache/features.pkl", "rb"))
     drop = list(args.drop) + (PROMPT_FEATS if args.no_prompt_feats else [])
     X = {s: select(parts[s], args.use, drop) for s in parts}
     df = {s: pd.read_json(f"data/{s}.jsonl", lines=True) for s in ["train", "val", "test"]}
