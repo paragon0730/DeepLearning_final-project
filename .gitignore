@@ -1,0 +1,12 @@
+data/
+runs/
+__pycache__/
+.env
+down/
+.DS_Store
+cache/
+logs/
+report/
+runs_baseline.log
+nohup.out
+*.pkl
